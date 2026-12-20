@@ -1,0 +1,10 @@
+{
+  "name": "santa-radar",
+  "version": "0.1.0",
+  "description": "Radar do wykrywania świętego Mikołaja",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT"
+}

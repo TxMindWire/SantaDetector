@@ -1,0 +1,251 @@
+:root {
+  --panel: #1d2127;
+  --panel-edge: #2c323b;
+  --screen: #07100f;
+  --trace: #8fe3c9;
+  --trace-dim: rgba(143, 227, 201, 0.22);
+  --label: #aeb6c2;
+  --lamp-off: #2a2f37;
+
+  --lamp-red: #ff4b3e;
+  --lamp-amber: #ffb02e;
+  --lamp-green: #5bdc6f;
+  --lamp-blue: #4aa8ff;
+
+  --glow-size: 44px;
+  --glow-spread: 20px;
+
+  --radar-size: min(44vh, 92vw, 560px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--panel);
+  color: var(--label);
+  font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.console {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+}
+
+/* ---------- Radar (górna połowa) ---------- */
+
+.radar-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2vh 0;
+}
+
+.radar {
+  position: relative;
+  width: var(--radar-size);
+  height: var(--radar-size);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, #0c1a18 0%, var(--screen) 70%);
+  border: 6px solid var(--panel-edge);
+  box-shadow:
+    0 0 0 2px #0d1013,
+    inset 0 0 40px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(143, 227, 201, 0.08);
+  overflow: hidden;
+}
+
+/* Pierścienie i celownik */
+.radar-grid {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    /* osie */
+    linear-gradient(var(--trace-dim), var(--trace-dim)) center / 1px 100% no-repeat,
+    linear-gradient(var(--trace-dim), var(--trace-dim)) center / 100% 1px no-repeat,
+    /* przekątne */
+    linear-gradient(45deg, transparent calc(50% - 0.5px), rgba(143, 227, 201, 0.1) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(-45deg, transparent calc(50% - 0.5px), rgba(143, 227, 201, 0.1) 50%, transparent calc(50% + 0.5px)),
+    /* pierścienie */
+    repeating-radial-gradient(
+      circle at center,
+      transparent 0,
+      transparent calc(12.5% - 1px),
+      var(--trace-dim) calc(12.5% - 1px),
+      var(--trace-dim) 12.5%
+    );
+}
+
+/* Wskazówka omiatająca */
+.radar-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(143, 227, 201, 0) 0deg,
+    rgba(143, 227, 201, 0) 290deg,
+    rgba(143, 227, 201, 0.35) 359deg,
+    rgba(143, 227, 201, 0.9) 360deg
+  );
+  animation: sweep 5s linear infinite;
+}
+
+.radar-blips {
+  position: absolute;
+  inset: 0;
+}
+
+@keyframes sweep {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- Panel lampek (dolna połowa) ---------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1.5rem, 6vh, 3.5rem);
+  padding: 2vh 4vw 4vh;
+  background: linear-gradient(to bottom, #171b20, var(--panel));
+  border-top: 2px solid #0d1013;
+  box-shadow: inset 0 3px 0 var(--panel-edge);
+}
+
+.lamp-row {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.75rem, 3.5vw, 3rem);
+}
+
+.lamp-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  width: clamp(70px, 11vw, 110px);
+}
+
+/* Półokrągła lampka na metalowej podstawce */
+.lamp {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 999px 999px 0 0;
+  background: var(--lamp-off);
+  border: 3px solid #0f1215;
+  border-bottom: 0;
+  box-shadow:
+    inset 0 6px 8px rgba(255, 255, 255, 0.06),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.5);
+  transition: background 0.12s, box-shadow 0.12s;
+}
+
+.lamp::after {
+  /* podstawka */
+  content: "";
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  bottom: -6px;
+  height: 6px;
+  border-radius: 2px;
+  background: #3a414b;
+  box-shadow: 0 1px 0 #0d1013;
+}
+
+.lamp span {
+  display: block;
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 999px 999px 0 0;
+  background: var(--lamp-off);
+  border: 3px solid #0f1215;
+  border-bottom: 0;
+  opacity: 0;
+  box-shadow:
+    inset 0 6px 8px rgba(255, 255, 255, 0.06),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.5);
+  transition: background 0.12s, box-shadow 0.12s, border 0.12s, opacity 1s;
+}
+
+.lamp.on span{ border-color: rgba(255, 255, 255, 0.3); animation-fill-mode: forwards; opacity: 1; }
+.lamp[data-color="red"] span   { background: var(--lamp-red);   box-shadow: 0 0 var(--glow-size) var(--glow-spread) rgba(255, 75, 62, 0.55),  inset 6px 4px 8px rgba(255,255,255,0.75); }
+.lamp[data-color="amber"] span { background: var(--lamp-amber); box-shadow: 0 0 var(--glow-size) var(--glow-spread) rgba(255, 176, 46, 0.55), inset 6px 4px 8px rgba(255,255,255,0.75); }
+.lamp[data-color="green"] span { background: var(--lamp-green); box-shadow: 0 0 var(--glow-size) var(--glow-spread) rgba(91, 220, 111, 0.5),  inset 6px 4px 8px rgba(255,255,255,0.75); }
+.lamp[data-color="blue"] span  { background: var(--lamp-blue);  box-shadow: 0 0 var(--glow-size) var(--glow-spread) rgba(74, 168, 255, 0.5),  inset 6px 4px 8px rgba(255,255,255,0.75); }
+
+
+.lamp-label {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: -2px;
+  overflow: visible;
+}
+
+.lamp-label text {
+  fill: var(--label);
+  font-family: inherit;
+  font-size: 20px; /* jednostki viewBox – skaluje się razem z lampką */
+  letter-spacing: 0.12em;
+}
+
+#santa {
+  z-index: 2;
+  position: absolute; 
+  background-image: url('santa.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: 50% 50%;
+  transform: translate(-50%, -50%);
+  width: 5vw;
+  height: 5vw;
+  top: 50%;
+  left: 50%;
+  opacity: 0;
+  
+}
+
+/* Czerwona kropka wskazująca północ (dyskretna, pod Mikołajem) */
+#north {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #ff2a2a;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+#santa.active {
+  animation: bleep 2s linear infinite;
+}
+
+
+
+@keyframes bleep {
+  0% { opacity: 0; }
+  5% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .radar-sweep { animation-duration: 20s; }
+}

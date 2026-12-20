@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar Mikołaja</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="console">
+    <section class="radar-zone" aria-label="Radar">
+      <div class="radar" id="radar">
+        <div class="radar-grid"></div>
+        <div class="radar-sweep"></div>
+        <div class="radar-blips" id="blips"></div>
+        <div id="lamp"></div>
+        <div id="santa"></div>
+        <div id="north" title="Północ"></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Lampki kontrolne">
+      <div class="lamp-row" id="row-1"></div>
+      <div class="lamp-row" id="row-2"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
